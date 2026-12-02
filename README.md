@@ -29,7 +29,7 @@ Output: `build/PocketKeys_artefacts/Release/VST3/PocketKeys.vst3` (about 19 MB, 
 Windows needs Visual Studio 2022 with C++, plus CMake.
 
 ## Tests
-- `build/PKRenderTest_artefacts/Release/PKRenderTest` (engine test, 16 checks):
+- `build/PKRenderTest_artefacts/Release/PKRenderTest` (engine test, 17 checks):
   - all 59 instruments decode and play;
   - pitch matches each source recording within ±1.3 cents;
   - note onset is 3.7 ms;
