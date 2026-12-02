@@ -1,0 +1,48 @@
+# Builds the Windows VST3 (for FL Studio) and the macOS VST3 on GitHub's free runners.
+# Push this folder to a GitHub repo -> Actions tab -> download the "PocketKeys-Windows-VST3" artifact.
+name: build
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            name: Windows
+          - os: macos-latest
+            name: macOS
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get JUCE 8.0.4
+        shell: bash
+        run: |
+          if [ ! -d third_party/JUCE/modules ]; then
+            git clone --depth 1 --branch 8.0.4 https://github.com/juce-framework/JUCE.git third_party/JUCE
+          fi
+      - name: Check sample bank
+        shell: bash
+        run: test -s Resources/pocketkeys.pkbank
+      - name: Configure
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+      - name: Build plugin + test
+        run: cmake --build build --config Release --parallel
+      - name: Engine test
+        shell: bash
+        run: |
+          T=$(find build -type f \( -name PKRenderTest -o -name PKRenderTest.exe \) | head -1)
+          "$T"
+      - name: Upload VST3
+        uses: actions/upload-artifact@v4
+        with:
+          name: PocketKeys-${{ matrix.name }}-VST3
+          path: build/PocketKeys_artefacts/Release/VST3/PocketKeys.vst3
+      - name: Upload demo render
+        uses: actions/upload-artifact@v4
+        with:
+          name: demo-${{ matrix.name }}
+          path: Tests/out/demo.wav

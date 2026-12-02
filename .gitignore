@@ -1,0 +1,5 @@
+build/
+build.log
+Tests/out/
+third_party/JUCE/
+.DS_Store
